@@ -1,7 +1,1 @@
-*.exe
-*.dll
-*.o
-*.zip
-anime-dice
-anime-dice-windows/
-cjson/
+build/
