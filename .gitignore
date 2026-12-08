@@ -1,1 +1,8 @@
-build/
+*.exe
+*.dll
+*.o
+*.zip
+anime-dice
+cjson/
+build/*
+!build/*.zip
