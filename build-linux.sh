@@ -7,8 +7,15 @@ OUT=build/anime-dice-linux
 rm -rf "$OUT" build/anime-dice-linux.zip
 mkdir -p "$OUT/lib"
 
-gcc -std=c11 -Wall -Wextra -O2 anime-dice.c -o "$OUT/anime-dice" \
-    -Wl,--disable-new-dtags,-rpath,'$ORIGIN/lib' -lcurl -lcjson
+# get the cJSON source once and compile it into the program
+mkdir -p cjson
+for f in cJSON.c cJSON.h; do
+    [ -s "cjson/$f" ] || curl -fsSL -o "cjson/$f" \
+        "https://raw.githubusercontent.com/DaveGamble/cJSON/v1.7.19/$f"
+done
+
+gcc -std=c11 -Wall -Wextra -O2 -I. anime-dice.c cjson/cJSON.c -o "$OUT/anime-dice" \
+    -Wl,--disable-new-dtags,-rpath,'$ORIGIN/lib' -lcurl
 
 # copy the libraries it needs, except the core ones every Linux has
 ldd "$OUT/anime-dice" | awk '$2 == "=>" && $3 ~ /^\// {print $3}' |
