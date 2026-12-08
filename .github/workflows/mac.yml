@@ -1,0 +1,26 @@
+name: Build for macOS
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Get cJSON
+        run: |
+          mkdir -p cjson
+          for f in cJSON.c cJSON.h; do
+            curl -fL -o cjson/$f https://raw.githubusercontent.com/DaveGamble/cJSON/v1.7.19/$f
+          done
+
+      - name: Build
+        run: |
+          clang -std=c11 -O2 -I. -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
+            anime-dice.c cjson/cJSON.c -o anime-dice-mac -lcurl
+          ./anime-dice-mac --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anime-dice-mac
+          path: anime-dice-mac
